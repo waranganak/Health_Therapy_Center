@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.shape.Line?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="500.0" prefWidth="646.0" style="-fx-background-color: #F4F9F4;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="lk.ijse.therapy.controller.Login">
+    <children>
+        <Pane prefHeight="96.0" prefWidth="640.0" style="-fx-background-color: #11823b;" />
+
+        <Pane layoutX="26.0" layoutY="-1.0" prefHeight="26.0" prefWidth="200.0" />
+
+                    <Label fx:id="text" layoutX="20.0" layoutY="25.0" prefHeight="66.0" prefWidth="612.0" text="Mental Health Therapy Center" textFill="#f4f8f6" wrapText="true">
+            <font>
+                <Font name="System Bold" size="32.0" />
+            </font>
+        </Label>
+
+        <Line endX="432.5999755859375" endY="-1.52587890625E-5" layoutX="188.0" layoutY="80.0" startX="-169.0" startY="-1.52587890625E-5" stroke="#D1E0DB" strokeWidth="1.5" />
+
+        <Label layoutX="166.0" layoutY="326.0" prefHeight="40.0" prefWidth="64.0" text="USER" textFill="#2C4E4B" wrapText="true">
+            <font>
+                <Font name="System Bold" size="18.0" />
+            </font>
+        </Label>
+
+        <Label layoutX="400.0" layoutY="326.0" prefHeight="40.0" prefWidth="77.0" text="ADMIN" textFill="#2C4E4B" wrapText="true">
+            <font>
+                <Font name="System Bold" size="18.0" />
+            </font>
+        </Label>
+
+        <ImageView fx:id="user" fitHeight="161.0" fitWidth="150.0" layoutX="120.0" layoutY="167.0" onMouseClicked="#userAction" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
+            <image>
+                <Image url="@../img/users.png" />
+            </image>
+        </ImageView>
+
+        <ImageView fx:id="admin" fitHeight="150.0" fitWidth="169.0" layoutX="362.0" layoutY="167.0" onMouseClicked="#adminAction" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
+            <image>
+                <Image url="@../img/admin.jpeg" />
+            </image>
+        </ImageView>
+
+        <Pane prefHeight="500.0" prefWidth="4.0" style="-fx-background-color: #2D6A66;" />
+        <Pane layoutX="642.0" layoutY="0.0" prefHeight="500.0" prefWidth="4.0" style="-fx-background-color: #2D6A66;" />
+    </children>
+</AnchorPane>
