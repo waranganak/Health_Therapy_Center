@@ -90,27 +90,7 @@ public class TherapistController  implements Initializable {
 
     TherapistBO therapistBO = BOFactory.getInstance().getBO(BOType.THERAPIST);
 
-    @FXML
-    void viewActivitiesBtnAction(ActionEvent event) {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        try {
-            session = FactoryConfiguration.getInstance().getSession();
-            Connection connection = session.doReturningWork(con -> con);
 
-            JasperReport jasperReport = JasperCompileManager.compileReport(
-                    getClass().getResourceAsStream("/JasperReports/TherapistStatistics.jrxml"));
-
-            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, null, connection);
-            JasperViewer.viewReport(jasperPrint, false);
-
-        } catch (JRException e) {
-            e.printStackTrace();
-        } finally {
-            if (session != null && session.isOpen()) {
-                session.close();
-            }
-        }
-    }
 
     @FXML
     void TableAction(MouseEvent event) {
