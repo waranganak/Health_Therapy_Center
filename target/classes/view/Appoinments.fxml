@@ -15,10 +15,10 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane fx:id="appointmentPage" prefHeight="721.0" prefWidth="1337.0" style="-fx-background-color: #E0FFD1;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="lk.ijse.therapy.controller.AppointmentsController">
+<AnchorPane fx:id="appointmentPage" prefHeight="644.0" prefWidth="1252.0" style="-fx-background-color: #E0FFD1;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="lk.ijse.therapy.controller.AppointmentsController">
     <children>
         <!-- Header -->
-        <AnchorPane layoutX="0.0" layoutY="0.0" prefHeight="60.0" prefWidth="1200.0" style="-fx-background-color: #004d25;">
+        <AnchorPane layoutX="0.0" layoutY="0.0" prefHeight="60.0" prefWidth="1252.0" style="-fx-background-color: #376E6F;">
             <children>
                 <Label layoutX="100.0" layoutY="17.0" text="Appointment Management" textFill="WHITE">
                     <font>
@@ -35,7 +35,7 @@
         </AnchorPane>
 
         <!-- Patient Details Section -->
-        <AnchorPane layoutX="20.0" layoutY="75.0" prefHeight="171.0" prefWidth="885.0" style="-fx-background-color: #8ede8e; -fx-background-radius: 8;">
+        <AnchorPane layoutX="20.0" layoutY="67.0" prefHeight="220.0" prefWidth="944.0" style="-fx-background-color: #8ede8e; -fx-background-radius: 8;">
             <effect>
                 <DropShadow color="#00000026" height="8.0" radius="3.5" width="8.0" />
             </effect>
@@ -136,22 +136,22 @@
             </VBox>
             <VBox fx:id="vbox2" layoutX="531.0" layoutY="98.0" prefHeight="112.0" prefWidth="312.0" spacing="10.0">
                <children>
-                      <Label fx:id="patientAddress" prefWidth="300.0" text="--">
+                      <Label fx:id="patientGender" prefWidth="300.0" text="--">
                           <font>
                               <Font name="System" size="14.0" />
                           </font>
                       </Label>
-                      <Label fx:id="patientTelNO" prefWidth="160.0" text="--">
+                      <Label fx:id="patientAddress" prefWidth="160.0" text="--">
                           <font>
                               <Font name="System" size="14.0" />
                           </font>
                       </Label>
-                      <Label fx:id="patientEMAIL" prefWidth="300.0" text="--">
+                      <Label fx:id="patientTelNO" prefWidth="300.0" text="--">
                           <font>
                               <Font name="System" size="14.0" />
                           </font>
                       </Label>
-                      <Label fx:id="patientGender" prefWidth="100.0" text="--">
+                      <Label fx:id="patientEMAIL" prefWidth="100.0" text="--">
                           <font>
                               <Font name="System" size="14.0" />
                           </font>
@@ -162,7 +162,7 @@
         </AnchorPane>
 
         <!-- Session Details Section -->
-        <AnchorPane layoutX="20.0" layoutY="295.0" prefHeight="190.0" prefWidth="551.0" style="-fx-background-color: #8ede8e; -fx-background-radius: 8;">
+        <AnchorPane layoutX="20.0" layoutY="295.0" prefHeight="169.0" prefWidth="530.0" style="-fx-background-color: #8ede8e; -fx-background-radius: 8;">
             <effect>
                 <DropShadow color="#00000026" height="8.0" radius="3.5" width="8.0" />
             </effect>
@@ -217,7 +217,7 @@
         </AnchorPane>
 
         <!-- Assigned Resources Section -->
-        <AnchorPane layoutX="599.0" layoutY="295.0" prefHeight="190.0" prefWidth="200.0" style="-fx-background-color: #8ede8e; -fx-background-radius: 8;">
+        <AnchorPane layoutX="599.0" layoutY="295.0" prefHeight="164.0" prefWidth="160.0" style="-fx-background-color: #8ede8e; -fx-background-radius: 8;">
             <effect>
                 <DropShadow color="#00000026" height="8.0" radius="3.5" width="8.0" />
             </effect>
@@ -241,7 +241,7 @@
         </AnchorPane>
 
         <!-- Programs Section -->
-        <AnchorPane layoutX="809.0" layoutY="295.0" prefHeight="190.0" prefWidth="200.0" style="-fx-background-color: #8ede8e; -fx-background-radius: 8;">
+        <AnchorPane layoutX="793.0" layoutY="295.0" prefHeight="190.0" prefWidth="200.0" style="-fx-background-color: #8ede8e; -fx-background-radius: 8;">
             <effect>
                 <DropShadow color="#00000026" height="8.0" radius="3.5" width="8.0" />
             </effect>
@@ -260,7 +260,7 @@
         </AnchorPane>
 
         <!-- Payment Details Section -->
-        <AnchorPane layoutX="14.0" layoutY="497.0" prefHeight="126.0" prefWidth="737.0" style="-fx-background-color: #8ede8e; -fx-background-radius: 8;">
+        <AnchorPane layoutX="20.0" layoutY="477.0" prefHeight="126.0" prefWidth="737.0" style="-fx-background-color: #8ede8e; -fx-background-radius: 8;">
             <effect>
                 <DropShadow color="#00000026" height="8.0" radius="3.5" width="8.0" />
             </effect>
@@ -304,7 +304,7 @@
         </AnchorPane>
 
         <!-- Action Buttons -->
-        <AnchorPane layoutX="1029.0" layoutY="75.0" prefHeight="553.0" prefWidth="170.0" style="-fx-background-color: #8ede8e; -fx-background-radius: 8;">
+        <AnchorPane layoutX="1030.0" layoutY="70.0" prefHeight="451.0" prefWidth="170.0" style="-fx-background-color: #8ede8e; -fx-background-radius: 8;">
             <effect>
                 <DropShadow color="#00000026" height="8.0" radius="3.5" width="8.0" />
             </effect>

@@ -1,44 +1,40 @@
 package lk.ijse.therapy.dao.custom.impl;
 
-import lk.ijse.therapy.config.FactoryConfiguration;
+import lk.ijse.therapy.dao.SuperDAOImpl;
 import lk.ijse.therapy.dao.custom.PaymentDAO;
 import lk.ijse.therapy.entity.Payment;
 import org.hibernate.HibernateException;
-import org.hibernate.Session;
 import org.hibernate.query.Query;
 
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
-public class PaymentDAOImpl implements PaymentDAO {
+public class PaymentDAOImpl extends SuperDAOImpl implements PaymentDAO {
 
     @Override
-    public boolean save(Payment payment, Session session) throws SQLException {
-        try{
-            session.persist(payment);
-            session.flush();
+    public boolean save(Payment payment) throws SQLException {
+        try {
+            getSession().persist(payment);
             return true;
         } catch (Exception e) {
-            throw new HibernateException("save failed in PaymentDAOImpl" + e.getMessage());
+            throw new HibernateException("save failed in PaymentDAOImpl: " + e.getMessage());
         }
     }
 
     @Override
-    public boolean update(Payment payment,Session session) throws SQLException, ClassNotFoundException {
-        try{
-            session.merge(payment);
-            session.flush();
+    public boolean update(Payment payment) throws SQLException, ClassNotFoundException {
+        try {
+            getSession().merge(payment);
             return true;
         } catch (Exception e) {
-            throw new HibernateException("save failed in PaymentDAOImpl" + e.getMessage());
+            throw new HibernateException("update failed in PaymentDAOImpl: " + e.getMessage());
         }
     }
 
     @Override
     public List<Payment> getAll() throws Exception {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Query<Payment> query = session.createQuery("from Payment ", Payment.class);
+        Query<Payment> query = getSession().createQuery("from Payment", Payment.class);
         return query.list();
     }
 
@@ -48,15 +44,14 @@ public class PaymentDAOImpl implements PaymentDAO {
     }
 
     @Override
-    public Optional<Payment> findByPK(String pk,Session session) {
+    public Optional<Payment> findByPK(String pk) {
+
         return Optional.empty();
     }
 
     @Override
     public Optional<String> getLastPK() {
-        Session session = FactoryConfiguration.getInstance().getSession();
-
-        String lastPk = session
+        String lastPk = getSession()
                 .createQuery("SELECT p.id FROM Payment p ORDER BY p.id DESC", String.class)
                 .setMaxResults(1)
                 .uniqueResult();

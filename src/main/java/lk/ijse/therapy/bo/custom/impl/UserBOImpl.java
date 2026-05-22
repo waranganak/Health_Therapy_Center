@@ -17,10 +17,14 @@ import java.util.Optional;
 public class UserBOImpl implements UserBO {
 
     UserDAO userDAO = DAOFactory.getInstance().getDAO(DAOType.USER);
+
+    private Session getSession() {
+        return FactoryConfiguration.getInstance().getSession();
+    }
+
     @Override
     public boolean saveUser(UserDTO userDTO) {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Transaction transaction = session.beginTransaction();
+        Transaction transaction = getSession().beginTransaction();
         try {
             User user = new User();
             user.setUserID(userDTO.getUserID());
@@ -30,77 +34,73 @@ public class UserBOImpl implements UserBO {
             user.setUserName(userDTO.getUserName());
             user.setUserPassword(userDTO.getUserPassword());
 
-            boolean isSaved= userDAO.save(user,session);
+            boolean isSaved = userDAO.save(user);
             if (isSaved) {
                 transaction.commit();
                 return true;
-            }else {
+            } else {
                 transaction.rollback();
                 return false;
             }
-        }catch(Exception e){
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
             e.printStackTrace();
             throw new RuntimeException("Error saving user");
-        }finally {
-            session.close();
         }
     }
 
     @Override
     public boolean updateUser(String UserName, String UserEmail, String UserNewPassword) {
+        Transaction transaction = getSession().beginTransaction();
         try {
-            return userDAO.updateUser(UserName,UserEmail,UserNewPassword);
-        }catch(Exception e){
+            boolean isUpdated = userDAO.updateUser(UserName, UserEmail, UserNewPassword);
+            if (isUpdated) {
+                transaction.commit();
+                return true;
+            } else {
+                transaction.rollback();
+                return false;
+            }
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
             e.printStackTrace();
             throw new RuntimeException("Error updating user");
         }
     }
+
     @Override
     public boolean findUser(String username) {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Transaction transaction = session.beginTransaction();
+        Transaction transaction = getSession().beginTransaction();
         try {
-            boolean exists = userDAO.findUser(username,session);
-            if (!exists) {
-                transaction.rollback();
-                return false;
-            }
+            boolean exists = userDAO.findUser(username);
             transaction.commit();
-            return true;
+            return exists;
         } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
             e.printStackTrace();
             throw new RuntimeException("Error finding user");
-        } finally {
-            session.close();
         }
     }
 
     @Override
-    public String findPassWord(String username,String role) {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Transaction transaction = session.beginTransaction();
+    public String findPassWord(String username, String role) {
+        Transaction transaction = getSession().beginTransaction();
         try {
-            User user = userDAO.findPassWord(username,role, session);
-            if (user != null) {
-                transaction.commit();
-                return user.getUserPassword();
-            } else {
-                transaction.rollback();
-                return null;
-            }
+            User user = userDAO.findPassWord(username, role);
+            transaction.commit();
+            return (user != null) ? user.getUserPassword() : null;
         } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
             e.printStackTrace();
             throw new RuntimeException("Error finding password");
-        } finally {
-            session.close();
         }
     }
 
     @Override
     public List<UserDTO> getUserDetails(String UserName) {
-        Session session = FactoryConfiguration.getInstance().getSession();
+        Transaction transaction = getSession().beginTransaction();
         try {
-            List<User> users = userDAO.getALLByUserName(UserName,session);
+            List<User> users = userDAO.getALLByUserName(UserName);
             List<UserDTO> userDTOList = new ArrayList<>();
             for (User user : users) {
                 UserDTO userDTO = new UserDTO(
@@ -113,75 +113,81 @@ public class UserBOImpl implements UserBO {
                 );
                 userDTOList.add(userDTO);
             }
+            transaction.commit();
             return userDTOList;
         } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
             throw new RuntimeException(e);
         }
     }
 
     @Override
     public boolean update(UserDTO userDTO) {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Transaction transaction = session.beginTransaction();
+        Transaction transaction = getSession().beginTransaction();
         try {
-            User user = session.get(User.class,userDTO.getUserID());
-            if (user != null) {
+            // 💡 ඩේටාබේස් එකෙන් ඔබ්ජෙක්ට් එක ගන්න එක DAO එකට භාර දුන්නා
+            Optional<User> userOptional = userDAO.findByPK(userDTO.getUserID());
+            if (userOptional.isPresent()) {
+                User user = userOptional.get();
                 user.setUserFullName(userDTO.getUserFullName());
                 user.setUserEmail(userDTO.getUserEmail());
-            }else {
-                System.out.println("user not found");
+
+                boolean isUpdated = userDAO.update(user);
+                if (isUpdated) {
+                    transaction.commit();
+                    return true;
+                }
             }
-            boolean isSaved= userDAO.update(user,session);
-            if (isSaved) {
-                transaction.commit();
-                return true;
-            }else {
-                transaction.rollback();
-                return false;
-            }
-        }catch(Exception e){
+            if (transaction != null) transaction.rollback();
+            return false;
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
             e.printStackTrace();
             throw new RuntimeException("Error Updating user");
-        }finally {
-            session.close();
         }
     }
 
     @Override
     public boolean updatePassWord(UserDTO userDTO) {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Transaction transaction = session.beginTransaction();
+        Transaction transaction = getSession().beginTransaction();
         try {
-            User user = session.get(User.class,userDTO.getUserID());
-            if (user != null) {
+            Optional<User> userOptional = userDAO.findByPK(userDTO.getUserID());
+            if (userOptional.isPresent()) {
+                User user = userOptional.get();
                 user.setUserName(userDTO.getUserName());
                 user.setUserPassword(userDTO.getUserPassword());
+
+                boolean isUpdated = userDAO.update(user);
+                if (isUpdated) {
+                    transaction.commit();
+                    return true;
+                }
             }
-            boolean isSaved= userDAO.update(user,session);
-            if (isSaved) {
-                transaction.commit();
-                return true;
-            }else {
-                transaction.rollback();
-                return false;
-            }
-        }catch(Exception e){
+            if (transaction != null) transaction.rollback();
+            return false;
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
             e.printStackTrace();
-            throw new RuntimeException("Error Updating user");
-        }finally {
-            session.close();
+            throw new RuntimeException("Error Updating user password");
         }
     }
 
     @Override
     public String getNextID() {
-        Optional<String> lastPkOptional = userDAO.getLastPK();
-        if (lastPkOptional.isPresent()) {
-            String lastPk = lastPkOptional.get();
-            int nextId = Integer.parseInt(lastPk.replace("U", "")) + 1;
-            return String.format("U%03d", nextId);
-        } else {
-            return "U001";
+        Transaction transaction = getSession().beginTransaction();
+        try {
+            Optional<String> lastPkOptional = userDAO.getLastPK();
+            transaction.commit();
+            if (lastPkOptional.isPresent()) {
+                String lastPk = lastPkOptional.get();
+                int nextId = Integer.parseInt(lastPk.replace("U", "")) + 1;
+                return String.format("U%03d", nextId);
+            } else {
+                return "U001";
+            }
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
         }
     }
 }

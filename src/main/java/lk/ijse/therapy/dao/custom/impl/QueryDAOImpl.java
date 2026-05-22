@@ -1,23 +1,20 @@
 package lk.ijse.therapy.dao.custom.impl;
 
-
-import lk.ijse.therapy.config.FactoryConfiguration;
+import lk.ijse.therapy.dao.SuperDAOImpl;
 import lk.ijse.therapy.dto.MedicalHistoryDTO;
 import lk.ijse.therapy.dto.PatientsInEveryProgramDTO;
 import lk.ijse.therapy.dto.ViewSessionDTO;
 import lk.ijse.therapy.dao.custom.QueryDAO;
-import org.hibernate.Session;
 import org.hibernate.query.Query;
 
 import java.util.*;
 
-public class QueryDAOImpl implements QueryDAO {
+public class QueryDAOImpl extends SuperDAOImpl implements QueryDAO {
 
     @Override
     public List<ViewSessionDTO> getAllAppointments() {
-        Session session = FactoryConfiguration.getInstance().getSession();
         try {
-            Query<Object[]> query = session.createNativeQuery("SELECT \n" +
+            Query<Object[]> query = getSession().createNativeQuery("SELECT \n" +
                     "    s.sessionID,\n" +
                     "    s.date,\n" +
                     "    s.notes,\n" +
@@ -39,7 +36,6 @@ public class QueryDAOImpl implements QueryDAO {
 
             List<Object[]> resultList = query.list();
 
-            // Convert the result list into ViewSessionDTO
             List<ViewSessionDTO> sessions = new ArrayList<>();
             Map<String, ViewSessionDTO> sessionMap = new HashMap<>();
 
@@ -56,7 +52,6 @@ public class QueryDAOImpl implements QueryDAO {
                 String appointmentStatus = (String) result[9];
                 String programID = (String) result[10];
 
-                // Check if the session already exists in the map
                 ViewSessionDTO sessionDTO = sessionMap.get(sessionID);
                 if (sessionDTO == null) {
                     sessionDTO = new ViewSessionDTO(sessionID, sessionDate, sessionNotes, sessionTime, doctorID,
@@ -65,22 +60,18 @@ public class QueryDAOImpl implements QueryDAO {
                     sessionMap.put(sessionID, sessionDTO);
                 }
 
-                // Add programID to the session's list of programs
                 if (programID != null && !programID.isEmpty()) {
                     sessionDTO.getPrograms().add(programID);
                 }
             }
-            // Return the sessions as a list
             return new ArrayList<>(sessionMap.values());
         } catch (RuntimeException e) {
-            throw new RuntimeException(e);
-        } finally {
-            session.close();
+            throw new RuntimeException("Error in getAllAppointments: " + e.getMessage(), e);
         }
     }
+
     @Override
     public List<MedicalHistoryDTO> getALLMedicalHistory() {
-        Session session = FactoryConfiguration.getInstance().getSession();
         try {
             String sql = "SELECT DISTINCT \n" +
                     "    p.patientID,\n" +
@@ -93,13 +84,12 @@ public class QueryDAOImpl implements QueryDAO {
                     "FROM patient p\n" +
                     "JOIN appointments s ON p.patientID = s.patient_Id\n" +
                     "JOIN therapist t ON s.doctor_id = t.doctorID\n" +
-                    "LEFT JOIN program_details pd ON pd.patientID = p.patientID AND pd.sessionID = s.sessionId  -- Fixed here\n" +
+                    "LEFT JOIN program_details pd ON pd.patientID = p.patientID AND pd.sessionID = s.sessionId\n" +
                     "LEFT JOIN therapy_programs tp ON tp.programID = pd.therapyProgramID\n" +
                     "GROUP BY s.sessionId\n" +
                     "ORDER BY s.sessionId;\n";
 
-
-            Query<Object[]> query = session.createNativeQuery(sql);
+            Query<Object[]> query = getSession().createNativeQuery(sql);
             List<Object[]> resultList = query.list();
 
             Map<String, MedicalHistoryDTO> historyMap = new LinkedHashMap<>();
@@ -111,7 +101,7 @@ public class QueryDAOImpl implements QueryDAO {
                 String sessionId = (String) result[3];
                 String sessionDate = (String) result[4];
                 String sessionTime = (String) result[5];
-                String programs = (String) result[6]; // This is a comma-separated string
+                String programs = (String) result[6];
 
                 MedicalHistoryDTO dto = historyMap.get(sessionId);
                 if (dto == null) {
@@ -122,29 +112,25 @@ public class QueryDAOImpl implements QueryDAO {
 
             return new ArrayList<>(historyMap.values());
         } catch (RuntimeException e) {
-            throw new RuntimeException(e);
-        } finally {
-            session.close();
+            throw new RuntimeException("Error in getALLMedicalHistory: " + e.getMessage(), e);
         }
-
     }
-
 
     @Override
     public List<PatientsInEveryProgramDTO> getPatientsInEveryProgram() {
-        Session session = FactoryConfiguration.getInstance().getSession();
         try {
             String sql = "SELECT pd.patientID,\n" +
                     "       p.patientName,\n" +
                     "       p.patientPhone,\n" +
                     "       p.patientAddress\n" +
                     "FROM program_details pd\n" +
-                    "         JOIN mental_hospital.patient p ON p.patientID = pd.patientID\n" +
+                    "     JOIN patient p ON p.patientID = pd.patientID\n" + // 💡 DB name එක hardcode කරපු එක අයින් කළා (mental_hospital.patient -> patient)
                     "GROUP BY pd.patientID, p.patientName, p.patientPhone, p.patientAddress\n" +
                     "HAVING COUNT(DISTINCT pd.therapyProgramID) = (\n" +
                     "    SELECT COUNT(tp.programID) FROM therapy_programs tp\n" +
                     ");";
-            Query<Object[]> query = session.createNativeQuery(sql);
+
+            Query<Object[]> query = getSession().createNativeQuery(sql);
             List<Object[]> resultList = query.list();
             List<PatientsInEveryProgramDTO> patientsInEveryProgramDTOList = new ArrayList<>();
             for (Object[] result : resultList) {
@@ -157,7 +143,7 @@ public class QueryDAOImpl implements QueryDAO {
             }
             return patientsInEveryProgramDTOList;
         } catch (RuntimeException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Error in getPatientsInEveryProgram: " + e.getMessage(), e);
         }
     }
 }

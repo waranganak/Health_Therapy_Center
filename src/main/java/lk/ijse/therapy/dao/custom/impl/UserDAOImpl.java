@@ -1,26 +1,24 @@
 package lk.ijse.therapy.dao.custom.impl;
 
-
-import lk.ijse.therapy.config.FactoryConfiguration;
+import lk.ijse.therapy.dao.SuperDAOImpl;
 import lk.ijse.therapy.dao.custom.UserDAO;
 import lk.ijse.therapy.entity.User;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
-import org.hibernate.Transaction;
 import org.hibernate.query.Query;
 
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
-public class UserDAOImpl implements UserDAO {
+public class UserDAOImpl extends SuperDAOImpl implements UserDAO {
 
     @Override
-    public boolean update(User user, Session session) throws SQLException, ClassNotFoundException {
-        try{
-            session.persist(user);
+    public boolean update(User user) throws SQLException, ClassNotFoundException {
+        try {
+            getSession().merge(user);
             return true;
-        }catch (HibernateException e) {
+        } catch (HibernateException e) {
             e.printStackTrace();
             throw new RuntimeException("Updating user failed");
         }
@@ -28,42 +26,30 @@ public class UserDAOImpl implements UserDAO {
 
     @Override
     public List<User> getAll() throws Exception {
-        Session session = FactoryConfiguration.getInstance().getSession();;
-        Query<User> query = session.createQuery("from User ", User.class);
+        Query<User> query = getSession().createQuery("from User", User.class);
         return query.list();
     }
 
     @Override
     public boolean deleteByPk(String pk) throws SQLException, ClassNotFoundException {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Transaction transaction = session.beginTransaction();
         try {
-
-            User user = session.getReference(User.class, pk);
-
-            session.remove(user);
-            transaction.commit();
+            User user = getSession().getReference(User.class, pk);
+            getSession().remove(user);
             return true;
         } catch (Exception e) {
-            if (transaction != null) {
-                transaction.rollback();
-            }
             return false;
-        } finally {
-            if (session != null) {
-                session.close();
-            }
         }
     }
+
     @Override
-    public Optional<User> findByPK(String pk,Session session) {
-        return Optional.of(null);
+    public Optional<User> findByPK(String pk) {
+        User user = getSession().get(User.class, pk);
+        return Optional.ofNullable(user);
     }
 
     @Override
     public Optional<String> getLastPK() {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        String lastPk = session
+        String lastPk = getSession()
                 .createQuery("SELECT t.id FROM User t ORDER BY t.id DESC", String.class)
                 .setMaxResults(1)
                 .uniqueResult();
@@ -72,23 +58,19 @@ public class UserDAOImpl implements UserDAO {
     }
 
     @Override
-    public boolean save(User user, Session session)  {
-        try{
-            session.persist(user);
+    public boolean save(User user) {
+        try {
+            getSession().persist(user);
             return true;
-        }catch (HibernateException e) {
+        } catch (HibernateException e) {
             e.printStackTrace();
             throw new RuntimeException("Saving user failed");
         }
     }
-
     @Override
     public boolean updateUser(String userName, String userEmail, String userNewPassword) {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Transaction transaction = session.beginTransaction();
-
         try {
-            Query<User> query = session.createQuery("FROM User WHERE userName = :username AND userEmail = :email", User.class);
+            Query<User> query = getSession().createQuery("FROM User WHERE userName = :username AND userEmail = :email", User.class);
             query.setParameter("username", userName);
             query.setParameter("email", userEmail);
 
@@ -96,48 +78,38 @@ public class UserDAOImpl implements UserDAO {
 
             if (user != null) {
                 user.setUserPassword(userNewPassword);
-                session.update(user);
-                transaction.commit();
+                getSession().merge(user);
                 return true;
             } else {
-                transaction.rollback();
                 return false;
             }
-
         } catch (Exception e) {
-            transaction.rollback();
             e.printStackTrace();
             return false;
-        } finally {
-            session.close();
         }
     }
 
-
     @Override
-    public boolean findUser(String UserName, Session session) {
-        Query<User> query = session.createQuery("FROM User WHERE userName = :username", User.class);
+    public boolean findUser(String UserName) {
+        Query<User> query = getSession().createQuery("FROM User WHERE userName = :username", User.class);
         query.setParameter("username", UserName);
 
         User user = query.uniqueResult();
-        if (user != null) {
-            return true;
-        }
-        return false;
+        return user != null;
     }
 
     @Override
-    public User findPassWord(String UserName,String role, Session session) {
-        Query<User> query = session.createQuery("FROM User WHERE userName = :username AND userRole = :role", User.class);
+    public User findPassWord(String UserName, String role) {
+        Query<User> query = getSession().createQuery("FROM User WHERE userName = :username AND userRole = :role", User.class);
         query.setParameter("username", UserName);
         query.setParameter("role", role);
 
-        return query.uniqueResult(); // User object will contain the hashed password
+        return query.uniqueResult();
     }
 
     @Override
-    public List<User> getALLByUserName(String UserName,Session session) {
-        return session.createQuery("FROM User WHERE userName = :username", User.class)
+    public List<User> getALLByUserName(String UserName) {
+        return getSession().createQuery("FROM User WHERE userName = :username", User.class)
                 .setParameter("username", UserName)
                 .list();
     }

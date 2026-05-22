@@ -6,15 +6,15 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="525.0" prefWidth="886.0" style="-fx-background-color: #E0FFD1;" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="lk.ijse.therapy.controller.MedicalHistoryController">
+<AnchorPane prefHeight="525.0" prefWidth="886.0" style="-fx-background-color: #E0FFD1;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="lk.ijse.therapy.controller.MedicalHistoryController">
     <children>
-        <Label layoutX="260.0" layoutY="26.0" prefHeight="70.0" prefWidth="453.0" text="Patient's Medical History" textFill="#2c6263">
+        <Label layoutX="258.0" layoutY="14.0" prefHeight="70.0" prefWidth="453.0" text="Patient's Medical History" textFill="#2c6263">
             <font>
                 <Font name="System Bold" size="36.0" />
             </font>
         </Label>
 
-        <TableView fx:id="Table" layoutX="20.0" layoutY="111.0" prefHeight="380.0" prefWidth="846.0" style="-fx-border-color: #dddddd;">
+        <TableView fx:id="Table" layoutX="31.0" layoutY="84.0" prefHeight="324.0" prefWidth="816.0" style="-fx-border-color: #dddddd;">
             <columns>
                 <TableColumn fx:id="tablePid" prefWidth="95.0" text="Patient ID" />
                 <TableColumn fx:id="tablePName" prefWidth="105.0" text="Patient Name" />
@@ -23,7 +23,7 @@
                 <TableColumn fx:id="tableDocName" prefWidth="120.0" text="Doctor Name" />
                 <TableColumn fx:id="tableAptID" prefWidth="105.0" text="Session ID" />
                 <TableColumn fx:id="tableDate" prefWidth="105.0" text="Date" />
-                <TableColumn fx:id="tableTime" prefWidth="105.0" text="Time" />
+                <TableColumn fx:id="tableTime" prefWidth="70.0" text="Time" />
             </columns>
         </TableView>
     </children>

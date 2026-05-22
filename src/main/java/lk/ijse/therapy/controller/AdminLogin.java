@@ -80,7 +80,7 @@ public class AdminLogin implements Initializable {
     void adminLoginAction(ActionEvent event) throws IOException {
         String username = adminUserName.getText();
         SessionHolder.userName = username;
-        String password = adminPasswordPwField.getText(); // Get the password from password field
+        String password = adminPasswordPwField.getText();
 
         if (username.isEmpty() || password.isEmpty()) {
             new Alert(Alert.AlertType.ERROR, "Please enter your username and password", ButtonType.OK).show();
@@ -88,7 +88,6 @@ public class AdminLogin implements Initializable {
         }
 
         String role1 = SessionHolder.currentRole;
-        // Retrieve user from DB
         boolean userFromDB = userBO.findUser(username);
         String passFromDB = userBO.findPassWord(username,role1);
 

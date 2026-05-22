@@ -9,16 +9,16 @@
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="690.0" prefWidth="1241.0" style="-fx-background-color: #E0FFD1;" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="lk.ijse.therapy.controller.PayementController">
+<AnchorPane prefHeight="695.0" prefWidth="1115.0" style="-fx-background-color: #E0FFD1;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="lk.ijse.therapy.controller.PayementController">
    <children>
-      <TableView fx:id="table" layoutX="25.0" layoutY="140.0" onMouseClicked="#tableAction" prefHeight="497.0" prefWidth="1194.0">
+      <TableView fx:id="table" layoutX="51.0" layoutY="133.0" onMouseClicked="#tableAction" prefHeight="355.0" prefWidth="1073.0">
         <columns>
-          <TableColumn fx:id="tablePayID" prefWidth="135.20000457763672" text="ID" />
-          <TableColumn fx:id="tablePayerName" prefWidth="204.8000030517578" text="Payer" />
-            <TableColumn fx:id="tablePayAmount" prefWidth="254.13327026367188" text="Amount" />
-            <TableColumn fx:id="tablePayMethod" prefWidth="187.46673583984375" text="Method" />
-            <TableColumn fx:id="tablePayDate" prefWidth="224.800048828125" text="Date" />
-            <TableColumn fx:id="tablePayTime" prefWidth="222.40008544921875" text="Time" />
+          <TableColumn fx:id="tablePayID" prefWidth="101.0" text="ID" />
+          <TableColumn fx:id="tablePayerName" prefWidth="127.0" text="Payer" />
+            <TableColumn fx:id="tablePayAmount" prefWidth="152.0" text="Amount" />
+            <TableColumn fx:id="tablePayMethod" prefWidth="188.0" text="Method" />
+            <TableColumn fx:id="tablePayDate" prefWidth="233.0" text="Date" />
+            <TableColumn fx:id="tablePayTime" prefWidth="269.0" text="Time" />
         </columns>
       </TableView>
       <Pane layoutX="-5.0" layoutY="-1.0" prefHeight="70.0" prefWidth="1246.0" style="-fx-background-color: #376E6F;">
@@ -35,10 +35,5 @@
             </ImageView>
          </children>
       </Pane>
-      <Label layoutX="420.0" layoutY="667.0" text="© Serenity Mental Health Therapy Center - Patient Management System" textFill="#4C8C8C">
-         <font>
-            <Font name="Georgia" size="12.0" />
-         </font>
-      </Label>
    </children>
 </AnchorPane>

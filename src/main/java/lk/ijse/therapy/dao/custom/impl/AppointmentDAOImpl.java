@@ -1,52 +1,34 @@
 package lk.ijse.therapy.dao.custom.impl;
 
-import lk.ijse.therapy.config.FactoryConfiguration;
+import lk.ijse.therapy.dao.SuperDAOImpl;
 import lk.ijse.therapy.dao.custom.AppointmentDAO;
 import lk.ijse.therapy.entity.Appointments;
 import org.hibernate.Session;
-import org.hibernate.Transaction;
-
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
-public class AppointmentDAOImpl implements AppointmentDAO {
-    private final FactoryConfiguration factoryConfiguration = FactoryConfiguration.getInstance();
+public class AppointmentDAOImpl extends SuperDAOImpl implements AppointmentDAO {
+
 
     public boolean save(Appointments appointments) throws SQLException {
-        Session session = factoryConfiguration.getSession();
-        Transaction transaction = session.beginTransaction();
         try {
-            session.persist(appointments);
-            session.flush();
-            transaction.commit();
+            getSession().persist(appointments);
             return true;
         } catch (Exception e) {
-            transaction.rollback();
-            throw new RuntimeException("save failed in AppointmentDAOImpl" + e.getMessage());
-        }finally {
-            if (session != null) {
-                session.close();
-            }
+            throw new RuntimeException("save failed in AppointmentDAOImpl: " + e.getMessage());
         }
     }
 
-    @Override
-    public boolean save(Appointments appointments, Session session) throws SQLException {
-        try{
-            session.persist(appointments);
-            return true;
-        }catch(Exception e){
-            throw new SQLException(e.getMessage());
-        }
-    }
+
+
 
     @Override
-    public boolean update(Appointments appointments, Session session) throws SQLException, ClassNotFoundException {
-        try{
-            session.merge(appointments);
+    public boolean update(Appointments appointments) throws SQLException, ClassNotFoundException {
+        try {
+            getSession().merge(appointments);
             return true;
-        }catch(Exception e){
+        } catch (Exception e) {
             throw new SQLException(e.getMessage());
         }
     }
@@ -62,15 +44,14 @@ public class AppointmentDAOImpl implements AppointmentDAO {
     }
 
     @Override
-    public Optional<Appointments> findByPK(String pk,Session session) {
-        return Optional.empty();
+    public Optional<Appointments> findByPK(String pk) {
+        Appointments appointments = getSession().get(Appointments.class, pk);
+        return Optional.ofNullable(appointments);
     }
 
     @Override
     public Optional<String> getLastPK() {
-        Session session = factoryConfiguration.getSession();
-
-        String lastPk = session
+        String lastPk = getSession()
                 .createQuery("SELECT t.id FROM Appointments t ORDER BY t.id DESC", String.class)
                 .setMaxResults(1)
                 .uniqueResult();

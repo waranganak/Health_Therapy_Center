@@ -1,10 +1,9 @@
 package lk.ijse.therapy.dao.custom.impl;
 
-import lk.ijse.therapy.config.FactoryConfiguration;
+import lk.ijse.therapy.dao.SuperDAOImpl;
 import lk.ijse.therapy.dao.custom.TherapistDAO;
 import lk.ijse.therapy.entity.Therapist;
 import org.hibernate.Session;
-import org.hibernate.Transaction;
 import org.hibernate.query.NativeQuery;
 import org.hibernate.query.Query;
 
@@ -12,73 +11,59 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
-public class TherapistDAOImpl implements TherapistDAO {
+public class TherapistDAOImpl extends SuperDAOImpl implements TherapistDAO {
 
     @Override
-    public boolean save(Therapist therapist, Session session){
+    public boolean save(Therapist therapist) {
         try {
-            session.persist(therapist);
-            session.flush();
+            getSession().persist(therapist);
             return true;
-        }catch (Exception e) {
-            throw new RuntimeException("Therapist saving failed in therapistDAOImpl" + e.getMessage());
+        } catch (Exception e) {
+            throw new RuntimeException("Therapist saving failed in therapistDAOImpl: " + e.getMessage());
         }
     }
 
     @Override
-    public boolean update(Therapist therapist, Session session) throws SQLException, ClassNotFoundException {
+    public boolean update(Therapist therapist) throws SQLException, ClassNotFoundException {
         try {
-            session.merge(therapist);
+            getSession().merge(therapist);
             return true;
-        }catch (Exception e){
-            throw new RuntimeException("Therapist update failed"+e.getMessage());
+        } catch (Exception e) {
+            throw new RuntimeException("Therapist update failed: " + e.getMessage());
         }
     }
+
     @Override
     public List<Therapist> getAll() throws Exception {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        try{
-            Query<Therapist> query = session.createQuery("from Therapist ", Therapist.class);
-            List<Therapist> therapists = query.list();
-            return therapists;
-
+        try {
+            Query<Therapist> query = getSession().createQuery("from Therapist", Therapist.class);
+            return query.list();
         } catch (RuntimeException e) {
             throw new RuntimeException(e);
-        }finally {
-            session.close();
         }
     }
+
     @Override
     public boolean deleteByPk(String pk) {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Transaction transaction = session.beginTransaction();
         try {
-            Therapist therapist = session.get(Therapist.class, pk);
+
+            Therapist therapist = getSession().get(Therapist.class, pk);
             if (therapist == null) {
                 throw new RuntimeException("Therapist not found");
             }
-
-            session.remove(therapist);
-            transaction.commit();
+            getSession().remove(therapist);
             return true;
         } catch (RuntimeException e) {
-            if (transaction != null) {
-                transaction.rollback();
-            }
             return false;
-        } finally {
-            if (session != null) {
-                session.close();
-            }
         }
     }
 
-    @Override /* search in  therapy programs bo*/
-    public Optional<Therapist> findByPK(String pk, Session session) {
+    @Override
+    public Optional<Therapist> findByPK(String pk) {
         Therapist therapist = null;
         try {
             String sql = "SELECT * FROM therapist WHERE doctorID = :id";
-            NativeQuery<Therapist> query = session.createNativeQuery(sql, Therapist.class);
+            NativeQuery<Therapist> query = getSession().createNativeQuery(sql, Therapist.class);
             query.setParameter("id", pk);
 
             therapist = query.uniqueResult();
@@ -88,22 +73,16 @@ public class TherapistDAOImpl implements TherapistDAO {
         return Optional.ofNullable(therapist);
     }
 
-
     @Override
     public Optional<String> getLastPK() {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        try{
-            String lastPk = session
+        try {
+            String lastPk = getSession()
                     .createQuery("SELECT t.id FROM Therapist t ORDER BY t.id DESC", String.class)
                     .setMaxResults(1)
                     .uniqueResult();
             return Optional.ofNullable(lastPk);
-        }catch (Exception e) {
-            throw new RuntimeException("Therapist lastPK not found"+e.getMessage());
-        }finally {
-            if (session != null) {
-                session.close();
-            }
+        } catch (Exception e) {
+            throw new RuntimeException("Therapist lastPK not found: " + e.getMessage());
         }
     }
 }

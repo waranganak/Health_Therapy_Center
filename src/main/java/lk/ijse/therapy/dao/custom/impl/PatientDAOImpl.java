@@ -1,83 +1,63 @@
 package lk.ijse.therapy.dao.custom.impl;
 
-
-import lk.ijse.therapy.config.FactoryConfiguration;
+import lk.ijse.therapy.dao.SuperDAOImpl;
 import lk.ijse.therapy.dao.custom.PatientDAO;
 import lk.ijse.therapy.entity.Patient;
-import org.hibernate.Session;
-import org.hibernate.Transaction;
 import org.hibernate.query.Query;
-
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
-public class PatientDAOImpl implements PatientDAO {
+public class PatientDAOImpl extends SuperDAOImpl implements PatientDAO {
 
     @Override
-    public boolean save(Patient patient, Session session) throws SQLException {
+    public boolean save(Patient patient) throws SQLException {
         try {
-            session.persist(patient);
-            session.flush();
+            getSession().persist(patient);
             return true;
-        }catch (Exception e) {
-            throw new RuntimeException("save failed in PatientDAOImpl" + e.getMessage());
+        } catch (Exception e) {
+            throw new RuntimeException("save failed in PatientDAOImpl: " + e.getMessage());
         }
     }
 
     @Override
-    public boolean update(Patient patient, Session session) throws SQLException, ClassNotFoundException {
+    public boolean update(Patient patient) throws SQLException, ClassNotFoundException {
         try {
-            session.merge(patient);
+            getSession().merge(patient);
             return true;
-        }catch (Exception e) {
+        } catch (Exception e) {
             throw new RuntimeException(e.getMessage());
         }
     }
+
     @Override
     public List<Patient> getAll() throws Exception {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Query<Patient> query = session.createQuery("from Patient ", Patient.class);
+        Query<Patient> query = getSession().createQuery("from Patient", Patient.class);
         return query.list();
     }
 
     @Override
     public boolean deleteByPk(String pk) throws SQLException, ClassNotFoundException {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Transaction transaction = session.beginTransaction();
         try {
-            Patient patient = session.get(Patient.class, pk);
+            Patient patient = getSession().get(Patient.class, pk);
             if (patient == null) {
-                throw new jakarta.persistence.EntityNotFoundException("Patient not found");
+                return false;
             }
-            session.remove(patient);
-            transaction.commit();
+            getSession().remove(patient);
             return true;
-        } catch (jakarta.persistence.EntityNotFoundException e) {
-            if (transaction != null) {
-                transaction.rollback();
-            }
-            return false;
-        } finally {
-            if (session != null) {
-                session.close();
-            }
+        } catch (Exception e) {
+            throw new RuntimeException("Delete failed in DAO: " + e.getMessage());
         }
     }
     @Override
-    public Optional<Patient> findByPK(String pk,Session session) {
-        Patient patient = session.get(Patient.class, pk);
-        session.close();
-        if (patient == null) {
-            return Optional.empty();
-        }
-        return Optional.of(patient);
+    public Optional<Patient> findByPK(String pk) {
+        Patient patient = getSession().get(Patient.class, pk);
+        return Optional.ofNullable(patient);
     }
 
     @Override
     public Optional<String> getLastPK() {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        String lastPk = session
+        String lastPk = getSession()
                 .createQuery("SELECT t.id FROM Patient t ORDER BY t.id DESC", String.class)
                 .setMaxResults(1)
                 .uniqueResult();
@@ -87,33 +67,18 @@ public class PatientDAOImpl implements PatientDAO {
 
     @Override
     public List<Patient> searchPatientName(String searchByName) {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Query<Patient> query = session.createQuery("from Patient p where p.patientName like :name", Patient.class);
-        query.setParameter("name", "%" + searchByName + "%");  // Use LIKE with wildcards for partial matching
-
+        Query<Patient> query = getSession().createQuery("from Patient p where p.patientName like :name", Patient.class);
+        query.setParameter("name", "%" + searchByName + "%");
         return query.list();
     }
 
     @Override
     public String search(String patientName) {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Transaction transaction = session.beginTransaction();
 
-        try {
-            Query<String> query = session.createQuery(
-                    "SELECT p.patientID FROM Patient p WHERE p.patientName = :name", String.class);
-            query.setParameter("name", patientName);
+        Query<String> query = getSession().createQuery(
+                "SELECT p.patientID FROM Patient p WHERE p.patientName = :name", String.class);
+        query.setParameter("name", patientName);
 
-            String patientID = query.uniqueResult(); // returns single result or null
-            transaction.commit();
-            return patientID;
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            transaction.rollback();
-            return null;
-        } finally {
-            session.close();
-        }
+        return query.uniqueResult();
     }
 }

@@ -20,10 +20,13 @@ public class AppointmentBOImpl implements AppointmentBO {
     ProgramDetailsDAO programDetailsDAO = DAOFactory.getInstance().getDAO(DAOType.PROGRAM_DETAILS);
     QueryDAO queryDAO = DAOFactory.getInstance().getDAO(DAOType.QUERY);
 
+    private Session getSession() {
+        return FactoryConfiguration.getInstance().getSession();
+    }
+
     @Override
     public boolean addAppointment(ProgramDetailsDTO programDetailsDTO, SessionDTO sessionDTO, PaymentDTO paymentDTO) {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Transaction transaction = session.beginTransaction();
+        Transaction transaction = getSession().beginTransaction();
         try {
             Payment payment = new Payment();
             payment.setPaymentID(paymentDTO.getPaymentID());
@@ -33,23 +36,21 @@ public class AppointmentBOImpl implements AppointmentBO {
             payment.setPaymentDate(paymentDTO.getPaymentDate());
             payment.setPaymentTime(paymentDTO.getPaymentTime());
 
-            boolean isPaymentSaved = paymentDAO.save(payment, session);
+            boolean isPaymentSaved = paymentDAO.save(payment);
             if (!isPaymentSaved) {
                 transaction.rollback();
                 return false;
             }
-            session.flush();
 
             Set<String> uniqueProgramIDs = new HashSet<>(programDetailsDTO.getProgramId());
-
-            if (uniqueProgramIDs.isEmpty() && uniqueProgramIDs==null){
+            if (uniqueProgramIDs == null || uniqueProgramIDs.isEmpty()){
                 transaction.rollback();
                 return false;
             }
 
             List<TPrograms> validPrograms = new ArrayList<>();
             for (String pid : uniqueProgramIDs) {
-                TPrograms tPrograms = session.get(TPrograms.class, pid);
+                TPrograms tPrograms = getSession().get(TPrograms.class, pid);
                 if (tPrograms == null) {
                     transaction.rollback();
                     throw new RuntimeException("Error: Program ID " + pid + " not found in database.");
@@ -58,7 +59,7 @@ public class AppointmentBOImpl implements AppointmentBO {
             }
 
             String patientID = programDetailsDTO.getPatientId();
-            Patient patient = session.get(Patient.class,patientID);
+            Patient patient = getSession().get(Patient.class, patientID);
 
             if (patient == null) {
                 transaction.rollback();
@@ -71,16 +72,17 @@ public class AppointmentBOImpl implements AppointmentBO {
                 programDetails.setTPrograms(selectedProgram);
                 programDetails.setSessionID(sessionDTO.getSessionId());
 
-                boolean isSaved = programDetailsDAO.save(programDetails, session);
+                boolean isSaved = programDetailsDAO.save(programDetails);
                 if (!isSaved) {
                     transaction.rollback();
                     return false;
                 }
             }
-            session.flush();
 
-            String tid  = sessionDTO.getTherapist_ID();
-            Optional<Therapist> optional = therapistDAO.findByPK(tid,session);
+            String tid = sessionDTO.getTherapist_ID();
+
+            // 💡 මෙතන තිබ්බ getSession() පැරාමීටරය අයින් කළා!
+            Optional<Therapist> optional = therapistDAO.findByPK(tid);
 
             Appointments appointments = new Appointments();
             appointments.setSessionId(sessionDTO.getSessionId());
@@ -91,31 +93,27 @@ public class AppointmentBOImpl implements AppointmentBO {
             appointments.setTherapist(optional.get());
             appointments.setPayment(payment);
 
-            boolean isAppointmentSaved = appointmentDAO.save(appointments, session);
+            boolean isAppointmentSaved = appointmentDAO.save(appointments);
             if (!isAppointmentSaved) {
                 transaction.rollback();
                 return false;
             }
-            session.flush();
 
             transaction.commit();
             return true;
 
         } catch (Exception e) {
             e.printStackTrace();
-            transaction.rollback();
+            if (transaction != null) transaction.rollback();
             return false;
-        } finally {
-            session.close();
         }
     }
 
     @Override
     public boolean updateAppointments(ProgramDetailsDTO programDetailsDTO, SessionDTO sessionDTO, PaymentDTO paymentDTO) {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Transaction transaction = session.beginTransaction();
+        Transaction transaction = getSession().beginTransaction();
         try {
-            Payment payment = session.get(Payment.class, paymentDTO.getPaymentID());
+            Payment payment = getSession().get(Payment.class, paymentDTO.getPaymentID());
             if (payment == null) {
                 transaction.rollback();
                 throw new RuntimeException("Payment not found for ID: " + paymentDTO.getPaymentID());
@@ -124,30 +122,33 @@ public class AppointmentBOImpl implements AppointmentBO {
             payment.setPaymentAmount(paymentDTO.getPaymentAmount());
             payment.setPaymentMethod(paymentDTO.getPaymentMethod());
 
-            boolean isPaymentSaved = paymentDAO.update(payment, session);
+            // 💡 මෙතන තිබ්බ getSession() පැරාමීටරය අයින් කළා!
+            boolean isPaymentSaved = paymentDAO.update(payment);
             if (!isPaymentSaved) {
                 transaction.rollback();
-                throw new RuntimeException("Error: Payment ID " + paymentDTO.getPaymentID() + " not found in database.");
+                throw new RuntimeException("Error: Payment ID " + paymentDTO.getPaymentID() + " not found.");
             }
-            session.flush();
 
             String patientID = programDetailsDTO.getPatientId();
-            Patient patient = session.get(Patient.class, patientID);
+            Patient patient = getSession().get(Patient.class, patientID);
             if (patient == null) {
                 transaction.rollback();
-                throw new RuntimeException("Error: Patient ID " + patientID + " not found in database.");
+                throw new RuntimeException("Error: Patient ID " + patientID + " not found.");
             }
 
             String tid = sessionDTO.getTherapist_ID();
-            Optional<Therapist> optional = therapistDAO.findByPK(tid, session);
-            if (optional==null) {
-                throw new RuntimeException("Error: Therapist ID " + tid + " not found in database.");
+
+            // 💡 මෙතන තිබ්බ getSession() පැරාමීටරය අයින් කළා!
+            Optional<Therapist> optional = therapistDAO.findByPK(tid);
+            if (optional.isEmpty()) {
+                transaction.rollback();
+                throw new RuntimeException("Error: Therapist ID " + tid + " not found.");
             }
 
-            Appointments appointments = session.get(Appointments.class, sessionDTO.getSessionId());
+            Appointments appointments = getSession().get(Appointments.class, sessionDTO.getSessionId());
             if (appointments == null) {
                 transaction.rollback();
-                throw new RuntimeException("appointments not found for ID: " + sessionDTO.getSessionId());
+                throw new RuntimeException("Appointments not found for ID: " + sessionDTO.getSessionId());
             }
 
             appointments.setTime(sessionDTO.getTime());
@@ -157,112 +158,157 @@ public class AppointmentBOImpl implements AppointmentBO {
             appointments.setPayment(payment);
             appointments.setPatient(patient);
 
-            boolean isAppointmentSaved = appointmentDAO.update(appointments, session);
+            // 💡 මෙතන තිබ්බ getSession() පැරාමීටරය අයින් කළා!
+            boolean isAppointmentSaved = appointmentDAO.update(appointments);
             if (!isAppointmentSaved) {
                 transaction.rollback();
-                throw new RuntimeException("not saved apt");
+                throw new RuntimeException("Not saved apt");
             }
-            session.flush();
 
             transaction.commit();
             return true;
 
         } catch (Exception e) {
             e.printStackTrace();
-            transaction.rollback();
+            if (transaction != null) transaction.rollback();
             return false;
-        } finally {
-            session.close();
         }
     }
 
-
-
     @Override
     public String getNextPatientID() {
-        Optional<String> lastPkOptional = patientDAO.getLastPK();
-        if (lastPkOptional.isPresent()) {
-            String lastPk = lastPkOptional.get();
-            int nextId = Integer.parseInt(lastPk.replace("P", "")) + 1;
-            return String.format("P%03d", nextId);
-        } else {
-            return "P001";
+        Transaction transaction = getSession().beginTransaction();
+        try {
+            Optional<String> lastPkOptional = patientDAO.getLastPK();
+            transaction.commit();
+            if (lastPkOptional.isPresent()) {
+                String lastPk = lastPkOptional.get();
+                int nextId = Integer.parseInt(lastPk.replace("P", "")) + 1;
+                return String.format("P%03d", nextId);
+            } else {
+                return "P001";
+            }
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
         }
     }
 
     @Override
     public String getNextSessionID() {
-        Optional<String> lastPkOptional = appointmentDAO.getLastPK();
-        if (lastPkOptional.isPresent()) {
-            String lastPk = lastPkOptional.get();
-            int nextId = Integer.parseInt(lastPk.replace("APT", "")) + 1;
-            return String.format("APT%03d", nextId);
-        } else {
-            return "APT001";
+        Transaction transaction = getSession().beginTransaction();
+        try {
+            Optional<String> lastPkOptional = appointmentDAO.getLastPK();
+            transaction.commit();
+            if (lastPkOptional.isPresent()) {
+                String lastPk = lastPkOptional.get();
+                int nextId = Integer.parseInt(lastPk.replace("APT", "")) + 1;
+                return String.format("APT%03d", nextId);
+            } else {
+                return "APT001";
+            }
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
         }
     }
 
     @Override
     public String getNextPaymentID() {
-        Optional<String> lastPkOptional = paymentDAO.getLastPK();
-        if (lastPkOptional.isPresent()) {
-            String lastPk = lastPkOptional.get();
-            int nextId = Integer.parseInt(lastPk.replace("PAY", "")) + 1;  // Extract number and increment
-            return String.format("PAY%03d", nextId);
-        } else {
-            return "PAY001";
+        Transaction transaction = getSession().beginTransaction();
+        try {
+            Optional<String> lastPkOptional = paymentDAO.getLastPK();
+            transaction.commit();
+            if (lastPkOptional.isPresent()) {
+                String lastPk = lastPkOptional.get();
+                int nextId = Integer.parseInt(lastPk.replace("PAY", "")) + 1;
+                return String.format("PAY%03d", nextId);
+            } else {
+                return "PAY001";
+            }
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
         }
     }
 
     @Override
     public List<PatientDTO> searchPatientBYName(String searchBYName) {
-        List<Patient> patients = patientDAO.searchPatientName(searchBYName);
-        List<PatientDTO> patientDTOList = new ArrayList<>();
+        Transaction transaction = getSession().beginTransaction();
+        try {
+            List<Patient> patients = patientDAO.searchPatientName(searchBYName);
+            List<PatientDTO> patientDTOList = new ArrayList<>();
 
-        for (Patient patient : patients) {
-            PatientDTO patientDTO = new PatientDTO(
-                    patient.getPatientID(),
-                    patient.getPatientName(),
-                    patient.getPatientBirthDate(),
-                    patient.getPatientNIC(),
-                    patient.getPatientGender(),
-                    patient.getPatientAddress(),
-                    patient.getPatientPhone(),
-                    patient.getPatientEmail()
-            );
-            patientDTOList.add(patientDTO);
+            for (Patient patient : patients) {
+                PatientDTO patientDTO = new PatientDTO(
+                        patient.getPatientID(),
+                        patient.getPatientName(),
+                        patient.getPatientBirthDate(),
+                        patient.getPatientNIC(),
+                        patient.getPatientGender(),
+                        patient.getPatientAddress(),
+                        patient.getPatientPhone(),
+                        patient.getPatientEmail()
+                );
+                patientDTOList.add(patientDTO);
+            }
+            transaction.commit();
+            return patientDTOList;
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
         }
-        return patientDTOList;
     }
 
     @Override
     public List<ViewSessionDTO> getAllAppointments() {
-        List<ViewSessionDTO> appointments = queryDAO.getAllAppointments();
-        return appointments;
+        Transaction transaction = getSession().beginTransaction();
+        try {
+            List<ViewSessionDTO> appointments = queryDAO.getAllAppointments();
+            transaction.commit();
+            return appointments;
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
+        }
     }
 
     @Override
     public List<String> loadDoctorIds() throws Exception {
-        List<Therapist> therapists = therapistDAO.getAll();
-        List<String> therapistIDS = new ArrayList<>();
+        Transaction transaction = getSession().beginTransaction();
+        try {
+            List<Therapist> therapists = therapistDAO.getAll();
+            List<String> therapistIDS = new ArrayList<>();
 
-        for (Therapist dto : therapists) {
-            therapistIDS.add(dto.getDoctorID());
+            for (Therapist dto : therapists) {
+                therapistIDS.add(dto.getDoctorID());
+            }
+            transaction.commit();
+            return therapistIDS;
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
         }
-        return therapistIDS;
     }
 
     @Override
     public String searchPatientID(String patientName) {
-        return patientDAO.search(patientName);
+        Transaction transaction = getSession().beginTransaction();
+        try {
+            String result = patientDAO.search(patientName);
+            transaction.commit();
+            return result;
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
+        }
     }
 
     @Override
     public boolean cancelAppointment(String id) {
-        Session session = FactoryConfiguration.getInstance().getSession();
-        Transaction transaction = session.beginTransaction();
+        Transaction transaction = getSession().beginTransaction();
         try {
-            Appointments appointment = session.get(Appointments.class, id);
+            Appointments appointment = getSession().get(Appointments.class, id);
 
             if (appointment == null) {
                 transaction.rollback();
@@ -270,21 +316,26 @@ public class AppointmentBOImpl implements AppointmentBO {
                 return false;
             }
             appointment.setStatus("Appointment Cancelled");
-            session.update(appointment);
-            session.flush();
+            getSession().merge(appointment);
             transaction.commit();
             return true;
         } catch (Exception e) {
             e.printStackTrace();
-            transaction.rollback();
+            if (transaction != null) transaction.rollback();
             return false;
-        } finally {
-            session.close();
         }
     }
 
     @Override
     public Optional<String> getLastAptID() {
-        return appointmentDAO.getLastPK();
+        Transaction transaction = getSession().beginTransaction();
+        try {
+            Optional<String> lastPk = appointmentDAO.getLastPK();
+            transaction.commit();
+            return lastPk;
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
+        }
     }
 }

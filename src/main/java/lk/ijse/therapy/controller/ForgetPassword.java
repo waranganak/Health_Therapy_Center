@@ -66,7 +66,6 @@ public class ForgetPassword implements Initializable {
         String PassWord = "";
         String ConfirmPassword = "";
 
-        // 💡 1. CheckBox එක මත පදනම්ව නිවැරදිම Fields වලින් දත්ත ගැනීම
         if (showPassWord.isSelected()) {
             PassWord = passWordText.getText();
             ConfirmPassword = confirmPassword.getText();
@@ -75,7 +74,6 @@ public class ForgetPassword implements Initializable {
             ConfirmPassword = passwordFieldTwo.getText();
         }
 
-        // 💡 2. සියලුම වැලිඩේෂන්ස් (Validations)
 
         // Empty Validation
         if (UserName.isEmpty() || email.isEmpty() || PassWord.isEmpty() || ConfirmPassword.isEmpty()) {
@@ -121,11 +119,9 @@ public class ForgetPassword implements Initializable {
             e.printStackTrace();
         }
 
-        // 💡 4. ලැබෙන ප්‍රතිඵලය අනුව පරිශීලකයාට පණිවිඩ පෙන්වීම (Alerts)
         if (isSaved) {
             new Alert(Alert.AlertType.INFORMATION, "Password changed successfully!", ButtonType.OK).show();
 
-            // සාර්ථක නම් TextFields ටික ක්ලියර් කරලා දාමු
             userName.clear();
             Email.clear();
             passWordText.clear();
@@ -138,7 +134,6 @@ public class ForgetPassword implements Initializable {
     }
     @FXML
     void showPassWordAction(ActionEvent event) {
-        // 💡 6. Show Password CheckBox එක සිලෙක්ට් කරද්දී දත්ත එහා මෙහා මාරු වීම සහ Visibility එක නිවැරදිව පාලනය කිරීම
         if (showPassWord.isSelected()) {
             passWordText.setText(passwordFieldOne.getText());
             confirmPassword.setText(passwordFieldTwo.getText());
