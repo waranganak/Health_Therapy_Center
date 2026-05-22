@@ -90,65 +90,67 @@ public class UserRegister implements Initializable {
     @FXML
     void signupAction(ActionEvent event) throws IOException {
         String userID = userId.getText();
-        String fullName = userFUllName.getText();
-        String email = userEmail.getText();
+        String fullName = userFUllName.getText().trim();
+        String email = userEmail.getText().trim();
         String role = userRole.getValue();
-        String userNAME = userName.getText();
+        String userNAME = userName.getText().trim();
         String password = passwordPWField.isVisible() ? passwordPWField.getText() : passwordTextField.getText();
         String confirmPassword = passwordConfirmPWField.isVisible() ? passwordConfirmPWField.getText() : passwordConfirmTextField.getText();
+
+        userEmail.setStyle("-fx-border-color: transparent;");
+
+        if (userID.isEmpty() || fullName.isEmpty() || email.isEmpty() ||
+                role == null || role.isEmpty() || userNAME.isEmpty() || password.isEmpty()) {
+
+            new Alert(Alert.AlertType.ERROR, "All fields are required!", ButtonType.OK).show();
+            return;
+        }
 
         if (!password.equals(confirmPassword)) {
             new Alert(Alert.AlertType.ERROR, "Passwords do not match", ButtonType.OK).show();
             return;
         }
 
-
-        String mailPattern =  "^[\\w!#$%&'*+/=?`{|}~^-]+(?:\\.[\\w!#$%&'*+/=?`{|}~^-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,6}$";
+        String mailPattern = "^[\\w!#$%&'*+/=?`{|}~^-]+(?:\\.[\\w!#$%&'*+/=?`{|}~^-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,6}$";
         boolean isValidMailPattern = email.matches(mailPattern);
 
-        String passwordPattern =  "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[@#$%^&+=!])[A-Za-z\\d@#$%^&+=!]{8,}$";
+        String passwordPattern = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[@#$%^&+=!])[A-Za-z\\d@#$%^&+=!]{8,}$";
         boolean isValidPasswordPattern = password.matches(passwordPattern);
 
-        if (!isValidPasswordPattern){
-            new Alert(Alert.AlertType.INFORMATION, "Password Requirements:\n" +
-                    "✔ Minimum 8 characters\n" +
-                    "✔ At least one uppercase letter (A-Z)\n" +
-                    "✔ At least one lowercase letter (a-z)\n" +
-                    "✔ At least one digit (0-9)\n" +
-                    "✔ At least one special character (@, #, $, %, etc.)",
-
-                    ButtonType.OK).show();
-        }
-
         if (!isValidMailPattern) {
-            userEmail.setStyle(userEmail.getStyle() + "-fx-border-color: red;");
-        }
-        if (userID.isEmpty() ||fullName.isEmpty() || email.isEmpty() || role.isEmpty() || userNAME.isEmpty() || password.isEmpty()) {
-            new Alert(Alert.AlertType.ERROR, "All fields are required!", ButtonType.OK).show();
+            userEmail.setStyle("-fx-border-color: red; -fx-border-width: 2px;");
+            new Alert(Alert.AlertType.ERROR, "Invalid Email Format!", ButtonType.OK).show();
             return;
         }
 
-        /*Encrypt Password*/
+        if (!isValidPasswordPattern) {
+            new Alert(Alert.AlertType.INFORMATION, "Password Requirements:\n" +
+                    "• Minimum 8 characters\n" +
+                    "• At least one uppercase letter (A-Z)\n" +
+                    "• At least one lowercase letter (a-z)\n" +
+                    "• At least one digit (0-9)\n" +
+                    "• At least one special character (@, #, $, %, etc.)",
+                    ButtonType.OK).show();
+            return;
+        }
+
         String hashPassword = PasswordUtil.hashPassword(password);
 
+        UserDTO userDTO = new UserDTO(
+                userID,
+                fullName,
+                email,
+                role,
+                userNAME,
+                hashPassword
+        );
 
-        if (isValidMailPattern && isValidPasswordPattern) {
-            UserDTO userDTO = new UserDTO(
-                    userID,
-                    fullName,
-                    email,
-                    role,
-                    userNAME,
-                    hashPassword
-            );
-
-            boolean isSaved = userBO.saveUser(userDTO);
-            if (isSaved) {
-                new Alert(Alert.AlertType.INFORMATION, " SignUp SuccessFull", ButtonType.OK).show();
-                refreshPage();
-            }else {
-                new Alert(Alert.AlertType.ERROR, "SignUp Failed", ButtonType.OK).show();
-            }
+        boolean isSaved = userBO.saveUser(userDTO);
+        if (isSaved) {
+            new Alert(Alert.AlertType.INFORMATION, "SignUp Successful!", ButtonType.OK).show();
+            refreshPage();
+        } else {
+            new Alert(Alert.AlertType.ERROR, "SignUp Failed. Internal Error.", ButtonType.OK).show();
         }
     }
 

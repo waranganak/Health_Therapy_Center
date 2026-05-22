@@ -125,7 +125,6 @@ public class UserBOImpl implements UserBO {
     public boolean update(UserDTO userDTO) {
         Transaction transaction = getSession().beginTransaction();
         try {
-            // 💡 ඩේටාබේස් එකෙන් ඔබ්ජෙක්ට් එක ගන්න එක DAO එකට භාර දුන්නා
             Optional<User> userOptional = userDAO.findByPK(userDTO.getUserID());
             if (userOptional.isPresent()) {
                 User user = userOptional.get();

@@ -122,7 +122,6 @@ public class AppointmentBOImpl implements AppointmentBO {
             payment.setPaymentAmount(paymentDTO.getPaymentAmount());
             payment.setPaymentMethod(paymentDTO.getPaymentMethod());
 
-            // 💡 මෙතන තිබ්බ getSession() පැරාමීටරය අයින් කළා!
             boolean isPaymentSaved = paymentDAO.update(payment);
             if (!isPaymentSaved) {
                 transaction.rollback();
@@ -138,7 +137,6 @@ public class AppointmentBOImpl implements AppointmentBO {
 
             String tid = sessionDTO.getTherapist_ID();
 
-            // 💡 මෙතන තිබ්බ getSession() පැරාමීටරය අයින් කළා!
             Optional<Therapist> optional = therapistDAO.findByPK(tid);
             if (optional.isEmpty()) {
                 transaction.rollback();
@@ -158,7 +156,6 @@ public class AppointmentBOImpl implements AppointmentBO {
             appointments.setPayment(payment);
             appointments.setPatient(patient);
 
-            // 💡 මෙතන තිබ්බ getSession() පැරාමීටරය අයින් කළා!
             boolean isAppointmentSaved = appointmentDAO.update(appointments);
             if (!isAppointmentSaved) {
                 transaction.rollback();
